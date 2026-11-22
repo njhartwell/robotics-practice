@@ -1,0 +1,64 @@
+# Robot Hardware
+
+Imagine a robot driving up to a line and stopping with its front wheels on the line. It needs a way to move and a way to tell how far it moved. Let’s meet the parts that do those jobs on a FIRST Robotics Competition (FRC) robot.
+
+## Commands and measurements
+
+The **robot computer** runs your program. A **command** tells another device what to do. A **measurement** is a reading about what actually happened. A **sensor** is a device that makes a measurement.
+
+| Device | Job | What the program sends or reads |
+| --- | --- | --- |
+| Motor and motor controller | Make a part move | Send a request for motor output |
+| Encoder | Measure how far something turned | Read counts, turns, or angle |
+| Gyro | Measure how fast the robot turns | Read turn rate or a heading calculated from it |
+| Camera | Collect pictures of the field | Read images or information found in them, such as a tag ID |
+
+## Motors make things move
+
+A **motor** uses electricity to turn a shaft, the rod in the middle of the motor. A shaft can spin a wheel, lift an arm, or pull a belt. The **motor controller** is the electronics that take a command and control how the battery powers the motor. The controller can be a separate box or built into the motor assembly.
+
+<HardwareIllustration device="motor" />
+
+In one common mode, you send a number from −1 to +1. A request of +0.5 is half of the available output in the positive direction. A negative number requests the opposite direction. The wheel’s actual speed also depends on the load (what the motor is pushing against) and the battery. A sensor gives you the actual speed. [WPILib motor controllers](https://docs.wpilib.org/en/latest/docs/software/hardware-apis/motors/using-motor-controllers.html)
+
+## Encoders count movement
+
+An **encoder** can measure how far a shaft turns. One full turn is **360 degrees** (360°). A **count** is one step reported by a counting encoder. Some encoders report turns or degrees directly.
+
+<HardwareIllustration device="encoder" />
+
+Suppose the wheel encoder reports 100 counts per turn. If the count rises from 20 to 70, the wheel turned 50 counts, or half a turn. If the wheel rolls 40 centimeters in a full turn, a half turn moves it 20 centimeters, assuming it grips the floor. If it takes 2 seconds to roll that far, the average speed is `20 ÷ 2 = 10 centimeters per second`.
+
+A **relative encoder** measures movement from a starting reading. An **absolute encoder** can report the angle within a full turn at startup. A single-turn absolute encoder can tell you an arm is at 90° as soon as you power on. [WPILib encoders](https://docs.wpilib.org/en/stable/docs/software/hardware-apis/sensors/encoders-software.html)
+
+## A gyro tracks turning
+
+Picture the robot from above. Its **heading** is the direction the front faces, measured as an angle from a chosen starting direction. In these lessons, a counterclockwise turn (opposite the hands of a clock) adds to heading.
+
+<HardwareIllustration device="gyro" />
+
+A **gyroscope**, or **gyro**, measures **turn rate**, how many degrees the robot turns each second. The sensor or its software can add up the turns to estimate a heading. If it turns at 45° per second for 2 seconds, the heading changes by `45 × 2 = 90°`. A gyro can track a turn in place when position stays the same. [WPILib gyroscopes](https://docs.wpilib.org/en/stable/docs/hardware/sensors/gyros-hardware.html)
+
+## A camera sees landmarks
+
+A **camera** collects a series of pictures called **frames**. The program can change settings such as **exposure** (how long a frame gathers light) and read the images. A smart camera like a **Limelight** can process images on the camera and send the results to the robot computer.
+
+<HardwareIllustration device="camera" />
+
+An **AprilTag** is a printed square pattern with an ID number. Think of a numbered sign whose place you have marked on a map. A camera can find a tag’s ID and its four corners in a picture. Given a map of the signs and where the camera is attached, software can estimate where the robot is standing. It needs a clear enough view of a tag to do that. [Limelight AprilTag tracking](https://docs.limelightvision.io/docs/docs-limelight/pipeline-apriltag/apriltags)
+
+## Put the pieces together
+
+Suppose you want an arm to stop at 60°. The program reads 45° from the encoder, so it sends a motor command to move the arm upward. A moment later the encoder reads 55°. The program sends a smaller command because the arm is closer. This repeat is a **feedback loop**. It uses a measurement to decide what to do next.
+
+<HardwareIllustration device="loop" />
+
+The next lesson gives the computer a rule for deciding how big that command should be.
+
+## Practice
+
+<Exercise id="01" />
+
+<Exercise id="02" />
+
+<Exercise id="03" />

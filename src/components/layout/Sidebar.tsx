@@ -9,6 +9,7 @@ import {
   Home,
   BookOpen,
   Wrench,
+  Compass,
   User,
   ChevronDown,
   CheckCircle,
@@ -187,6 +188,13 @@ export function Sidebar({ playgroundLessons, ideLessons }: SidebarProps) {
             ))}
           </div>
         )}
+
+        <NavLink
+          href="/robotics"
+          icon={<Compass size={18} />}
+          label="Robotics Engineering"
+          active={pathname === "/robotics" || pathname.startsWith("/robotics/")}
+        />
 
         {/* Profile */}
         <NavLink

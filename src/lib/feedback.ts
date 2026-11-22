@@ -1,4 +1,4 @@
-import type { Part } from "./progress/types";
+import { isPart, type Part } from "./progress/types";
 
 export const MAX_FEEDBACK_COMMENT_LENGTH = 4000;
 
@@ -22,7 +22,7 @@ export function parseFeedbackInput(payload: unknown): FeedbackInput | null {
   const comment = typeof input.comment === "string" ? input.comment.trim() : null;
 
   if (!lessonSlug || lessonSlug.length > 200) return null;
-  if (part !== "playground" && part !== "ide-projects") return null;
+  if (!isPart(part)) return null;
   if (kind !== "lesson" && kind !== "inline") return null;
   if (stepId && stepId.length > 200) return null;
   if (rating !== null && (!Number.isInteger(rating) || rating < 1 || rating > 5)) {

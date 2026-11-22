@@ -3,11 +3,12 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Star } from "lucide-react";
+import type { Part } from "@/lib/progress/types";
 
 interface FeedbackEntry {
   id: string;
   lessonSlug: string;
-  part: "playground" | "ide-projects";
+  part: Part;
   stepId: string | null;
   kind: "lesson" | "inline";
   rating: number | null;

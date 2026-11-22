@@ -1,4 +1,9 @@
-export type Part = "playground" | "ide-projects";
+export const PARTS = ["playground", "ide-projects", "robotics"] as const;
+export type Part = (typeof PARTS)[number];
+
+export function isPart(value: unknown): value is Part {
+  return PARTS.some((part) => part === value);
+}
 
 export type ExerciseType =
   | "code-completion"

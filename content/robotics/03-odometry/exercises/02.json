@@ -1,0 +1,25 @@
+{
+  "id": "odometry-02",
+  "lessonSlug": "odometry",
+  "type": "multiple-choice",
+  "order": 2,
+  "title": "Explain accumulated drift",
+  "instructions": "The encoder reads 10% more distance than the robot really travels. What distance does it report after the robot actually drives 4 meters?",
+  "options": [
+    {
+      "id": "a",
+      "text": "4.4 m"
+    },
+    {
+      "id": "b",
+      "text": "4.1 m"
+    },
+    {
+      "id": "c",
+      "text": "3.6 m"
+    }
+  ],
+  "correctOptionId": "a",
+  "explanation": "10% of 4 meters is 0.4 meters. Add that to 4 meters to get 4.4 meters.",
+  "xpReward": 15
+}

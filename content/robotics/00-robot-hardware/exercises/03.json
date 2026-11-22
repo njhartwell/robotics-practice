@@ -1,0 +1,25 @@
+{
+  "id": "robot-hardware-03",
+  "lessonSlug": "robot-hardware",
+  "type": "multiple-choice",
+  "order": 3,
+  "title": "Which sensor does each job?",
+  "instructions": "One sensor tracks how fast the robot turns. Another reads a numbered AprilTag. Which pair does those jobs in that order?",
+  "options": [
+    {
+      "id": "a",
+      "text": "Encoder, then gyro"
+    },
+    {
+      "id": "b",
+      "text": "Camera, then motor"
+    },
+    {
+      "id": "c",
+      "text": "Gyro, then camera"
+    }
+  ],
+  "correctOptionId": "c",
+  "explanation": "The gyro measures how fast the robot turns. The camera sees the printed AprilTag and reads its ID.",
+  "xpReward": 15
+}

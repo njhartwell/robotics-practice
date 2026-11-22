@@ -3,17 +3,17 @@
 import Link from "next/link";
 import { XpBar } from "@/components/gamification/XpBar";
 import { LevelBadge } from "@/components/gamification/LevelBadge";
-import { Menu } from "lucide-react";
+import { Menu, Home, BookOpen, Wrench, Compass, User } from "lucide-react";
 import { useState } from "react";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
-import { Home, BookOpen, Wrench, User } from "lucide-react";
 import { UserMenu } from "@/components/auth/UserMenu";
 
 const NAV_ITEMS = [
   { href: "/", label: "Dashboard", icon: Home },
   { href: "/playground", label: "Kotlin Basics", icon: BookOpen },
   { href: "/ide-projects", label: "FRC Projects", icon: Wrench },
+  { href: "/robotics", label: "Robotics Engineering", icon: Compass },
   { href: "/profile", label: "Profile", icon: User },
 ];
 

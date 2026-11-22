@@ -1,0 +1,52 @@
+# Swerve Drive
+
+Imagine a robot facing a game piece. It needs to slide left to line up, while keeping its front pointed at the piece. A **swerve drive** can do that because each wheel can point in a different direction.
+
+## One wheel has two jobs
+
+The robot’s main frame is called its **chassis**. At each corner, a **swerve module** is the assembly that steers and spins one wheel. The **steering motor** aims the wheel. The **drive motor** makes it roll. An encoder can measure the steering angle, and another encoder can measure how far the wheel rolls.
+
+If all four wheels point and roll left, the chassis slides left without turning. That sideways movement is called **strafing**. If the wheels point along a circle around the chassis center, they can spin the chassis in place. [WPILib drive overview](https://docs.wpilib.org/en/latest/docs/software/hardware-apis/motors/wpi-drive-classes.html)
+
+## Pick a set of directions
+
+A **coordinate frame** is a choice of where position starts and which directions count as positive. Stand with the robot at the center of a grid. In the **robot frame**, +X points forward and +Y points left. When the robot turns, those directions turn with it. In the **field frame**, the grid stays put on the floor. [WPILib coordinate systems](https://docs.wpilib.org/en/latest/docs/software/basic-programming/coordinate-system.html)
+
+## Read the arrows
+
+A **vector** describes an amount and a direction. A wheel’s velocity is a vector. It tells you the wheel’s rolling speed and the direction it is trying to go. In this drawing, the short gray shape shows how the wheel is aimed. The blue arrow points where the wheel is trying to move. A longer arrow means a higher speed.
+
+<SwerveLab />
+
+- Press **Translate** to slide without turning. **Translation** means the chassis moves across the floor. Compare the four arrows.
+- Press **Spin** to turn without sliding. The arrows point along the edges of imaginary circles around the center. The direction along a circle is called its **tangent**.
+- Press **Combine** to slide and turn at the same time. Look for the wheels whose arrows grow longer.
+
+The labels FL, FR, BL, and BR mean front left, front right, back left, and back right. The big gray arrow marks the robot’s front.
+
+To compare the two frames, press **Translate**, set X speed to 1, Y speed to 0, and set chassis heading to 90°. With **Field-relative input** off, the wheels point toward the robot’s front. Turn the checkbox on. Now the wheels point along field +X, which is to the right on the drawing.
+
+## Add two motions at a wheel
+
+**Kinematics** describes how parts move. For swerve, start with two arrows at each wheel. One arrow tells the whole robot how to slide. The second arrow shows how spinning would move that corner. Add their horizontal parts, then add their vertical parts.
+
+Take the front-left wheel. The slide asks for 1 meter per second forward. The spin at that corner adds 0.6 meters per second backward and 0.6 left. The result is `1 − 0.6 = 0.4` forward and `0 + 0.6 = 0.6` left. The wheel aims diagonally and rolls at about 0.72 meters per second. The speed is the length of the diagonal on an arrow drawing. A diagonal that goes 3 across and 4 up has length 5, because `3 × 3 + 4 × 4 = 5 × 5`. The same rule works for 0.4 and 0.6.
+
+## See how code works it out
+
+Use the robot’s frame in the wheel calculation. If the driver gives directions in the field frame, WPILib can convert them with `ChassisSpeeds.fromFieldRelativeSpeeds`. Then `SwerveDriveKinematics.toSwerveModuleStates` works out the speed and steering angle for each wheel.
+
+Below, `vx` and `vy` are the slide speeds along robot X and Y. The wheel is at `(x, y)` meters from the center. The symbol `ω` (omega) is **spin rate**. We measure it here in **radians per second**. A radian is another angle unit. A full circle is about 6.28 radians, or 360°.
+
+```text
+wheel X speed = vx − ω × y
+wheel Y speed = vy + ω × x
+```
+
+This direction of calculation, from the whole robot to each wheel, is called **inverse kinematics**. **Forward kinematics** goes the other way. It estimates the whole robot’s motion from measured wheel speeds and angles. If one target speed is too high, the code can scale all four speeds down by the same factor to keep their proportions. [WPILib swerve kinematics](https://docs.wpilib.org/en/latest/docs/software/kinematics-and-odometry/swerve-drive-kinematics.html)
+
+## Practice
+
+<Exercise id="01" />
+
+<Exercise id="02" />

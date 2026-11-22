@@ -1,0 +1,25 @@
+{
+  "id": "odometry-01",
+  "lessonSlug": "odometry",
+  "type": "multiple-choice",
+  "order": 1,
+  "title": "Update a field pose",
+  "instructions": "A robot at (2.0 m, 1.0 m, 90°) moves 0.5 m forward with no change in heading. What is its new field position?",
+  "options": [
+    {
+      "id": "a",
+      "text": "(2.5 m, 1.0 m)"
+    },
+    {
+      "id": "b",
+      "text": "(2.0 m, 0.5 m)"
+    },
+    {
+      "id": "c",
+      "text": "(2.0 m, 1.5 m)"
+    }
+  ],
+  "correctOptionId": "c",
+  "explanation": "At +90°, robot forward points in the field +Y direction. Add 0.5 m to Y.",
+  "xpReward": 15
+}

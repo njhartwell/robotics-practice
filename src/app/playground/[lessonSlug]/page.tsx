@@ -1,19 +1,13 @@
 import path from "path";
 import Link from "next/link";
-import { compileMDX } from "next-mdx-remote/rsc";
 import {
   getAllLessonMetas,
   getExercisesForLesson,
   getLessonMdx,
 } from "@/lib/content/fs-loader";
 import { LessonView } from "@/components/lesson/LessonView";
-import { buildMdxComponents } from "@/lib/content/mdx-components";
-import remarkGfm from "remark-gfm";
+import { compileLessonSteps } from "@/lib/content/compile-lesson-steps";
 import { orderLessonsByTrack } from "@/lib/content/curriculum-track";
-import {
-  splitLessonIntoSteps,
-  type LessonStep,
-} from "@/lib/content/lesson-steps";
 
 const CONTENT_DIR = path.resolve(process.cwd(), "content");
 
@@ -48,7 +42,6 @@ export default async function PlaygroundLessonPage({ params }: PageProps) {
     getLessonMdx("playground", lessonSlug, CONTENT_DIR),
   ]);
 
-  const mdxComponents = buildMdxComponents(exercises);
   const learningPath = orderLessonsByTrack(metas);
   const lessonIndex = learningPath.findIndex(
     (meta) => meta.slug === lessonSlug
@@ -60,22 +53,7 @@ export default async function PlaygroundLessonPage({ params }: PageProps) {
       ? learningPath[lessonIndex + 1]
       : undefined;
 
-  let steps: LessonStep[];
-  if (mdxSource) {
-    const stepSources = splitLessonIntoSteps(mdxSource, exercises);
-    steps = await Promise.all(
-      stepSources.map(async ({ source, ...step }) => {
-        const { content } = await compileMDX({
-          source,
-          components: mdxComponents,
-          options: { mdxOptions: { remarkPlugins: [remarkGfm] } },
-        });
-        return { ...step, content };
-      })
-    );
-  } else {
-    steps = [];
-  }
+  const steps = await compileLessonSteps(mdxSource, exercises);
 
   return (
     <LessonView

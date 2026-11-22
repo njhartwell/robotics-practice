@@ -1,0 +1,25 @@
+{
+  "id": "swerve-drive-02",
+  "lessonSlug": "swerve-drive",
+  "type": "multiple-choice",
+  "order": 2,
+  "title": "Choose the drive frame",
+  "instructions": "The robot faces field +Y. What should a field-relative command of +X do with zero spin?",
+  "options": [
+    {
+      "id": "a",
+      "text": "Move along field +Y"
+    },
+    {
+      "id": "b",
+      "text": "Move along field +X"
+    },
+    {
+      "id": "c",
+      "text": "Turn until the robot faces field +X"
+    }
+  ],
+  "correctOptionId": "b",
+  "explanation": "Field-relative translation keeps the requested field direction. At a heading of +90°, field +X is robot right.",
+  "xpReward": 15
+}

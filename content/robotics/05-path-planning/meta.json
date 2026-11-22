@@ -1,0 +1,17 @@
+{
+  "slug": "path-planning",
+  "section": "robotics-engineering",
+  "sectionTitle": "Robotics Engineering",
+  "sectionOrder": 1,
+  "title": "Path Planning and Following",
+  "description": "Plan a route, time it under constraints, and follow it with pose feedback.",
+  "order": 5,
+  "requiredLevel": 0,
+  "xpReward": 50,
+  "estimatedMinutes": 14,
+  "tags": [
+    "pathplanner",
+    "autonomous",
+    "trajectory"
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "id": "limelight-01",
+  "lessonSlug": "limelight",
+  "type": "multiple-choice",
+  "order": 1,
+  "title": "Choose a vision timestamp",
+  "instructions": "A camera takes a photo 5.00 seconds after the robot starts. The result arrives at 5.12 seconds. Which time goes with the pose from that photo?",
+  "options": [
+    {
+      "id": "a",
+      "text": "5.12 s"
+    },
+    {
+      "id": "b",
+      "text": "5.00 s"
+    },
+    {
+      "id": "c",
+      "text": "0.12 s"
+    }
+  ],
+  "correctOptionId": "b",
+  "explanation": "The observation describes the pose at capture. The estimator applies it to that part of its history and accounts for later motion.",
+  "xpReward": 15
+}

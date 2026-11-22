@@ -15,6 +15,8 @@ describe("feedback input", () => {
     expect(parseFeedbackInput(valid)).toEqual(valid);
     expect(parseFeedbackInput({ ...valid, rating: null })).not.toBeNull();
     expect(parseFeedbackInput({ ...valid, comment: "" })).not.toBeNull();
+    const robotics = { ...valid, part: "robotics", lessonSlug: "swerve-drive" };
+    expect(parseFeedbackInput(robotics)).toEqual(robotics);
   });
 
   it("requires useful content and a valid context", () => {

@@ -1,0 +1,25 @@
+{
+  "id": "pid-control-01",
+  "lessonSlug": "pid-control",
+  "type": "multiple-choice",
+  "order": 1,
+  "title": "Find the error",
+  "instructions": "An arm reads 45° and its target is 60°. What error goes into the proportional term?",
+  "options": [
+    {
+      "id": "a",
+      "text": "−15°"
+    },
+    {
+      "id": "b",
+      "text": "+15°"
+    },
+    {
+      "id": "c",
+      "text": "+105°"
+    }
+  ],
+  "correctOptionId": "b",
+  "explanation": "Error is target minus measurement. Here, 60° − 45° = +15°.",
+  "xpReward": 15
+}

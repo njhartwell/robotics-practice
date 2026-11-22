@@ -1,0 +1,25 @@
+{
+  "id": "robot-hardware-01",
+  "lessonSlug": "robot-hardware",
+  "type": "multiple-choice",
+  "order": 1,
+  "title": "Command or measurement?",
+  "instructions": "The program asks for +0.5 from the motor controller. Which reading tells it how fast the wheel actually turns?",
+  "options": [
+    {
+      "id": "a",
+      "text": "The number it sent to the motor controller"
+    },
+    {
+      "id": "b",
+      "text": "The wheel encoder’s change in counts over time"
+    },
+    {
+      "id": "c",
+      "text": "The ID of the nearest AprilTag"
+    }
+  ],
+  "correctOptionId": "b",
+  "explanation": "The number sent to the controller is a command. The encoder measures how the wheel moved. Divide the movement by the time to find the average speed.",
+  "xpReward": 15
+}

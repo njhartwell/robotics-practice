@@ -1,0 +1,25 @@
+{
+  "id": "pid-control-02",
+  "lessonSlug": "pid-control",
+  "type": "multiple-choice",
+  "order": 2,
+  "title": "Add up a lasting error",
+  "instructions": "The cart stays 2 centimeters short of the target for several seconds. Which part of PID adds up that error over time?",
+  "options": [
+    {
+      "id": "a",
+      "text": "Derivative"
+    },
+    {
+      "id": "b",
+      "text": "Proportional"
+    },
+    {
+      "id": "c",
+      "text": "Integral"
+    }
+  ],
+  "correctOptionId": "c",
+  "explanation": "The integral adds error × time for each short time slice. A small error that lasts can build a larger correction.",
+  "xpReward": 15
+}

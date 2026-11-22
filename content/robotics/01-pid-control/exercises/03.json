@@ -1,0 +1,25 @@
+{
+  "id": "pid-control-03",
+  "lessonSlug": "pid-control",
+  "type": "multiple-choice",
+  "order": 3,
+  "title": "Scale a proportional push",
+  "instructions": "The P gain is 2 push units per centimeter of error. The cart is 3 centimeters short of the target. How much push does P ask for?",
+  "options": [
+    {
+      "id": "a",
+      "text": "2 push units"
+    },
+    {
+      "id": "b",
+      "text": "5 push units"
+    },
+    {
+      "id": "c",
+      "text": "6 push units"
+    }
+  ],
+  "correctOptionId": "c",
+  "explanation": "Multiply the gain by the error. Each of the 3 centimeters adds 2 push units, giving 6.",
+  "xpReward": 15
+}

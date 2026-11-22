@@ -1,4 +1,5 @@
 import { relations, sql } from "drizzle-orm";
+import { PARTS } from "../lib/progress/types";
 import {
   index,
   integer,
@@ -145,7 +146,7 @@ export const feedback = sqliteTable(
       .notNull()
       .references(() => user.id, { onDelete: "cascade" }),
     lessonSlug: text("lesson_slug").notNull(),
-    part: text("part", { enum: ["playground", "ide-projects"] }).notNull(),
+    part: text("part", { enum: PARTS }).notNull(),
     stepId: text("step_id"),
     kind: text("kind", { enum: ["lesson", "inline"] }).notNull(),
     rating: integer("rating"),

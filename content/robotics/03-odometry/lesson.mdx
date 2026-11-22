@@ -1,0 +1,37 @@
+# Odometry and Pose Estimation
+
+Close your eyes and imagine taking three steps along a wall, turning left, and taking two more steps. If you know where you started, you can make a good guess about where you ended up. A robot makes a similar guess from wheel and gyro readings.
+
+## Put a robot on a map
+
+Think of the playing field as a floor covered in graph paper. The **origin** is the point where both numbers are zero. The **X** and **Y** values tell you how far to move from there along two directions at right angles. On the drawing in this lesson, +X is right and +Y is up.
+
+A robot’s **position** is its pair of map numbers, X and Y. Its **heading** is which way its front points. A **pose** includes all three values. For example, `(2 m, 1 m, 90°)` means 2 meters along field X, 1 meter along field Y, facing up on the drawing. **Localization** means working out the robot’s pose on the map.
+
+## Add each move to the last position
+
+Start at `(2 m, 1 m, 90°)` and drive 0.2 meters forward without turning. The robot is facing up, so moving forward adds 0.2 to field Y. The new position is `(2 m, 1.2 m)`. Its heading stays at 90°.
+
+If the robot moves diagonally, both numbers can change. For example, a move that is 0.3 meters right and 0.4 meters up adds 0.3 to X and 0.4 to Y. Just like the wheel arrows in swerve drive, you can describe one diagonal move as two movements along the grid’s directions.
+
+**Dead reckoning** means starting from a known pose and updating it as you measure your movements. **Wheel odometry** is dead reckoning that uses the wheel readings to estimate travel. On a swerve robot, encoders report how far each wheel rolled and which way it was aimed. The gyro supplies a heading reading. The program uses the wheel data and heading to work out which way the robot moved on the field.
+
+## See how small errors add up
+
+**Drift** is the difference that can grow between the estimate and where the robot really is. In this demo, **encoder bias** is a consistent percent error in the distance reading. A bias of +10% means a true 1 meter reads 1.1 meters. A true 2 meters reads 2.2 meters.
+
+<PoseLab mode="odometry" />
+
+Drag **Distance traveled** from 0 to 5 meters. The gray dot shows the true position. The drawing can show it because this is a simulation. The amber track and blue robot show what odometry estimates. Now set the bias to 0% and compare. On a real robot, wheels can also slip. They can spin on the floor while the robot barely moves, so the encoder can report extra distance.
+
+## Use the estimate in a program
+
+A **pose estimator** is software that keeps an estimate of the robot’s pose. It can use odometry to update the estimate frequently and use camera observations to correct it when available.
+
+WPILib’s `SwerveDriveOdometry` uses wheel positions and a gyro reading. Supply the wheels in the same order each time so the program can match each reading to the correct corner. If the robot starts at a known spot, give `resetPosition` that starting pose along with the current sensor readings. This gives the code a starting point for measuring changes. `SwerveDrivePoseEstimator` can also use camera observations, which we’ll explore in the next lesson. [WPILib swerve odometry](https://docs.wpilib.org/en/stable/docs/software/kinematics-and-odometry/swerve-drive-odometry.html) · [WPILib pose estimators](https://docs.wpilib.org/en/latest/docs/software/advanced-controls/state-space/state-space-pose-estimators.html)
+
+## Practice
+
+<Exercise id="01" />
+
+<Exercise id="02" />

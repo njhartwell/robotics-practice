@@ -1,0 +1,84 @@
+# PID Control Loops
+
+Picture a cart that should stop with its front edge at the 100-centimeter mark. A motor moves it, an encoder measures how far it has gone, and your code keeps checking the reading. We’ll build three simple rules the code can use to decide how hard to push.
+
+## Check, compare, and adjust
+
+The **setpoint** is the target. The **measurement** is what the sensor reads right now. The **error** is the target minus the measurement. It tells you both how far away the target is and which way to move.
+
+- At 70 centimeters, the error is `100 − 70 = +30 centimeters`. The target is ahead.
+- At 110 centimeters, the error is `100 − 110 = −10 centimeters`. The cart went past the target.
+- At 100 centimeters the error is zero. The cart could still be moving.
+
+<HardwareIllustration device="loop" />
+
+The computer checks the reading and updates its motor command over and over. That’s a **control loop**. When the loop uses a sensor reading to adjust a command, it’s a **feedback loop**. See the devices on the [Robot Hardware lesson](/robotics/robot-hardware).
+
+## P means proportional
+
+If 1 notebook costs $2, then 2 cost $4 and 3 cost $6. The price per notebook stays the same. A **ratio** compares two amounts by dividing, as in `$4 ÷ 2 notebooks`. A **proportion** says that two ratios are equal. Here, `$2 ÷ 1 notebook = $4 ÷ 2 notebooks`. Total cost is **proportional** to the number of notebooks. Double the notebooks, and you double the cost.
+
+The **proportional part** of PID uses the same idea. Suppose the motor gets 2 push units per centimeter of error. One centimeter of error gives 2 push units. Two centimeters gives 4. The multiplier is called a **gain**. Here the P gain is 2 push units per centimeter.
+
+<PidIllustration term="p" />
+
+A negative error gives a push in the opposite direction. A big P gain responds strongly. The cart can still keep moving as it reaches the target, so it might **overshoot** (pass the target) and swing back.
+
+## I means integral
+
+An **integral** is a total built up over many small pieces. Think of a tap filling a bucket at 2 cups every second. After 3 seconds it has added `2 + 2 + 2 = 6 cups`. You can count what each second added and keep a running total.
+
+The **integral part** of PID adds up error over time. Imagine the cart stays 2 centimeters short for 3 seconds. Each second adds `2 centimeters × 1 second` to the total. The answer is 6 **centimeter-seconds**, a unit that combines how far off the cart was and how long it stayed off. On a graph, each time slice makes a rectangle. Its area is height (error) times width (time).
+
+<PidIllustration term="i" />
+
+Multiply that running total by the I gain to get the I push. A small error that sticks around can eventually produce enough push to overcome a steady load, such as a cart being pulled back by a weight. The total can grow too large when the motor is already at full output. That’s **integral windup**. Programs can limit that buildup.
+
+## D means derivative
+
+A **derivative** tells how fast something is changing. Your speed on a bicycle tells how fast your position is changing. If it changes by 4 meters in 2 seconds, its average rate is `4 ÷ 2 = 2 meters per second`. A derivative is the rate at one instant. A computer can estimate it by using two readings taken very close together.
+
+<PidIllustration term="d" />
+
+If the error drops from 6 to 2 centimeters in 1 second, its rate of change is `(2 − 6) ÷ 1 = −4 centimeters per second`. Multiply by the D gain to get the D push. With the target fixed, a falling error means the cart is moving toward it. The negative D push acts like a brake and can reduce overshoot.
+
+## Add the three pushes
+
+**PID** stands for proportional, integral, and derivative. The computer adds their pushes to get one command. You can think of them as answering three questions.
+
+| Part | Question | How the computer works it out |
+| --- | --- | --- |
+| P | How far off are we now? | P gain × current error |
+| I | How much error has built up? | I gain × running total of (error × time between readings) |
+| D | How fast is the error changing? | D gain × (new error − previous error) ÷ time between readings |
+
+For example, if P asks for 4 push units, I asks for 1, and D asks for −2, the combined command is `4 + 1 − 2 = 3 push units`. The controller can limit the command to what the motor can produce. [WPILib introduction to PID](https://docs.wpilib.org/en/latest/docs/software/advanced-controls/introduction/introduction-to-pid.html)
+
+## Tune a step response
+
+A **step response** shows how something reacts when its target suddenly jumps to a new value. In this model, the cart starts at 0 meters and the target jumps to 1 meter (100 centimeters). Read the graph from left to right as time passes. Higher on the graph means farther along the track. The dashed line is the goal.
+
+<PidLab />
+
+1. Leave I and D at zero and press **Replay**. Watch how the blue line crosses the target and then settles below it.
+2. Raise D to about 2 and replay. Does the line swing past the goal as much?
+3. Raise I to about 0.8 and replay. Compare the cart’s position near the end. What happens to the gap between it and the goal?
+4. Drag the **Time** slider. Watch the P, I, and D numbers change as the cart moves.
+
+**Tuning** means changing gains and comparing the results. The gap left after the motion settles is called **steady-state error**.
+
+## Use PID in robot code
+
+WPILib is the programming toolkit used by FRC robots. Its `PIDController` reads a measurement and a target, then returns a command. With the default settings, call it once every 20 milliseconds (0.02 seconds). Using a consistent time between readings matters for I and D because both calculations use time.
+
+For a wheel that can steer in a full circle, 0° and 360° point the same way. **Continuous input** lets the controller choose the shorter turn. For instance, at 350° it can turn +20° to reach 10°. [WPILib PIDController guide](https://docs.wpilib.org/en/latest/docs/software/advanced-controls/controllers/pidcontroller.html)
+
+## Practice
+
+<Exercise id="01" />
+
+<Exercise id="02" />
+
+<Exercise id="03" />
+
+<Exercise id="04" />

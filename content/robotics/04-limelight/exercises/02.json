@@ -1,0 +1,25 @@
+{
+  "id": "limelight-02",
+  "lessonSlug": "limelight",
+  "type": "multiple-choice",
+  "order": 2,
+  "title": "Provide the MegaTag2 input",
+  "instructions": "You are using a gyro to supply heading to MegaTag2. Which heading should the program send to the Limelight?",
+  "options": [
+    {
+      "id": "a",
+      "text": "The angle from camera center to the nearest tag"
+    },
+    {
+      "id": "b",
+      "text": "The angle of the front-left swerve module"
+    },
+    {
+      "id": "c",
+      "text": "The robot’s heading in the same blue-origin field frame as the estimator"
+    }
+  ],
+  "correctOptionId": "c",
+  "explanation": "MegaTag2 uses the robot’s supplied field heading to constrain position. The heading must follow the same axes and signs as the field pose.",
+  "xpReward": 15
+}

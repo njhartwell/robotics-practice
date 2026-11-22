@@ -1,4 +1,4 @@
-import type { UserProgress } from "./types";
+import { isPart, type UserProgress } from "./types";
 
 export function isUserProgress(value: unknown): value is UserProgress {
   if (!value || typeof value !== "object") return false;
@@ -33,7 +33,7 @@ function isLessonProgress(value: unknown): boolean {
   if (!isRecord(value) || !isRecord(value.exercises)) return false;
   return (
     typeof value.lessonSlug === "string" &&
-    (value.part === "playground" || value.part === "ide-projects") &&
+    isPart(value.part) &&
     typeof value.started === "boolean" &&
     typeof value.completed === "boolean" &&
     Object.values(value.exercises).every(isExerciseProgress)

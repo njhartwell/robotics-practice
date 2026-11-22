@@ -1,17 +1,11 @@
 import path from "path";
 import Link from "next/link";
-import { compileMDX } from "next-mdx-remote/rsc";
 import {
   getAllLessonMetas,
   getLessonMdx,
 } from "@/lib/content/fs-loader";
 import { IdeProjectView } from "@/components/part2/IdeProjectView";
-import { buildMdxComponents } from "@/lib/content/mdx-components";
-import remarkGfm from "remark-gfm";
-import {
-  splitLessonIntoSteps,
-  type LessonStep,
-} from "@/lib/content/lesson-steps";
+import { compileLessonSteps } from "@/lib/content/compile-lesson-steps";
 
 const CONTENT_DIR = path.resolve(process.cwd(), "content");
 
@@ -42,24 +36,7 @@ export default async function IdeProjectLessonPage({ params }: PageProps) {
   }
 
   const mdxSource = await getLessonMdx("ide-projects", lessonSlug, CONTENT_DIR);
-  const mdxComponents = buildMdxComponents([]);
-
-  let steps: LessonStep[];
-  if (mdxSource) {
-    const stepSources = splitLessonIntoSteps(mdxSource);
-    steps = await Promise.all(
-      stepSources.map(async ({ source, ...step }) => {
-        const { content } = await compileMDX({
-          source,
-          components: mdxComponents,
-          options: { mdxOptions: { remarkPlugins: [remarkGfm] } },
-        });
-        return { ...step, content };
-      })
-    );
-  } else {
-    steps = [];
-  }
+  const steps = await compileLessonSteps(mdxSource);
 
   return <IdeProjectView lesson={lesson} steps={steps} />;
 }

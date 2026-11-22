@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useProgress } from "@/lib/progress/useProgress";
 import { LEVELS } from "@/lib/gamification/levels";
 import { getXpToNextLevel } from "@/lib/gamification/levels";
-import { BookOpen, Wrench, Trophy, Zap } from "lucide-react";
+import { BookOpen, Wrench, Compass, Trophy, Zap } from "lucide-react";
 
 export default function Dashboard() {
   const { progress, isLoaded } = useProgress();
@@ -74,7 +74,7 @@ export default function Dashboard() {
       </div>
 
       {/* Quick Links */}
-      <div className="grid md:grid-cols-2 gap-4">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <Link href="/playground">
           <div className="bg-surface border border-border rounded-xl p-6 hover:shadow-md hover:border-primary/30 transition-all">
             <div className="flex items-center gap-3 mb-3">
@@ -96,6 +96,18 @@ export default function Dashboard() {
             <p className="text-muted text-sm">
               Build real WPILib robot code in IntelliJ with guided projects and
               starter templates.
+            </p>
+          </div>
+        </Link>
+        <Link href="/robotics">
+          <div className="bg-surface border border-border rounded-xl p-6 hover:shadow-md hover:border-primary/30 transition-all">
+            <div className="flex items-center gap-3 mb-3">
+              <Compass size={24} className="shrink-0 text-primary" />
+              <h2 className="text-xl font-bold">Robotics Engineering</h2>
+            </div>
+            <p className="text-muted text-sm">
+              Explore feedback control, swerve drive, pose estimation, and
+              autonomous paths with interactive simulations.
             </p>
           </div>
         </Link>

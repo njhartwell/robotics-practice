@@ -1,0 +1,17 @@
+{
+  "slug": "swerve-drive",
+  "section": "robotics-engineering",
+  "sectionTitle": "Robotics Engineering",
+  "sectionOrder": 1,
+  "title": "Swerve Drive",
+  "description": "Turn a chassis movement command into a speed and angle for each wheel.",
+  "order": 2,
+  "requiredLevel": 0,
+  "xpReward": 50,
+  "estimatedMinutes": 14,
+  "tags": [
+    "swerve",
+    "vectors",
+    "kinematics"
+  ]
+}

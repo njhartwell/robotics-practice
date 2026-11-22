@@ -1,0 +1,25 @@
+{
+  "id": "robot-hardware-02",
+  "lessonSlug": "robot-hardware",
+  "type": "multiple-choice",
+  "order": 2,
+  "title": "Turn counts into distance",
+  "instructions": "One wheel turn is 100 encoder counts and moves the wheel 40 centimeters along the floor. It turns 50 counts without slipping. How far did it roll?",
+  "options": [
+    {
+      "id": "a",
+      "text": "20 centimeters"
+    },
+    {
+      "id": "b",
+      "text": "40 centimeters"
+    },
+    {
+      "id": "c",
+      "text": "50 centimeters"
+    }
+  ],
+  "correctOptionId": "a",
+  "explanation": "50 counts is half of 100, so the wheel made half a turn. Half of 40 centimeters is 20 centimeters.",
+  "xpReward": 15
+}

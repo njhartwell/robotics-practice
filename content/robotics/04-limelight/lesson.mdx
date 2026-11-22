@@ -1,0 +1,46 @@
+# AprilTags and Limelight Vision
+
+Suppose your step count puts you near the middle of a gym. Then you look up, recognize a numbered door, and realize you’re closer to the wall. A robot can use a camera and numbered landmarks to improve its guess in the same way.
+
+## Read a landmark
+
+An **AprilTag** is a square printed pattern with an ID number. A **Limelight** is a smart camera that can find tags in its pictures. A **pipeline** is the series of steps the camera runs on each picture. In a tag pipeline, it finds the corners of a square and reads the ID from the pattern.
+
+<HardwareIllustration device="camera" />
+
+Picture two photos of the same tag. When the tag is close, it looks bigger. When the camera sees it from the side, the square looks squeezed. The camera software combines clues like these with the tag’s known size and place on a **field map**. To estimate the robot’s pose (position and heading), it also needs the camera’s **mounting pose**, where the camera sits and which way it faces on the robot.
+
+## Meet MegaTag and MegaTag2
+
+**MegaTag** and **MegaTag2** are two ways Limelight can turn tag pictures into a pose estimate. A **pose estimate** is the software’s best guess of position and heading from the information it has.
+
+- **MegaTag** uses the shapes and locations of the tags it sees. A single square from far away can look similar from more than one angle. This uncertainty is called **ambiguity**. Seeing several well-placed tags gives the camera more clues.
+- **MegaTag2** uses information about the robot’s orientation as well as the tag picture. For example, a gyro-based heading can tell it which way the robot faces. With that extra clue, the camera can better work out which position fits the picture.
+
+Both estimates need the right tag map and camera mounting measurements. [Limelight MegaTag guide](https://docs.limelightvision.io/docs/docs-limelight/pipeline-apriltag/apriltag-robot-localization) · [Limelight swerve pose estimation example](https://docs.limelightvision.io/docs/docs-limelight/tutorials/tutorial-swerve-pose-estimation)
+
+## Combine two estimates
+
+**Sensor fusion** means combining information from different sensors. For example, the wheels and gyro might put the robot at X = 4.4 meters. A clear tag picture from the same moment might put it at X = 4.0 meters. A halfway correction would move the estimate back by 0.2 meters, to X = 4.2 meters.
+
+The amount of correction is called the **weight** in this demo. At 0%, the estimate uses odometry alone. At 100%, it uses the full camera correction. Real software can choose how much to adjust based on how trustworthy the readings are.
+
+## Use the time the picture was taken
+
+**Latency** is the delay between taking the picture and receiving the result. A **timestamp** is the time attached to the picture. If the robot moves 1 meter while the camera result is on its way, the photo still shows where it was 1 meter ago. The estimator can correct that earlier position using the timestamp and then include the motion that happened after it.
+
+<PoseLab mode="vision" />
+
+Move **Distance traveled** from 3 meters to 4 meters. The picture is taken at 3 meters. At 4 meters the result arrives, and the green square shows the old camera reading. The blue robot shows the current estimate. Compare the error with **Vision correction weight** set to 0% and 65%.
+
+## Connect the camera and robot program
+
+Use one map for all your measurements. The **blue origin** means the zero point is at the blue end of the field for both alliances. An **alliance** is a group of teams playing together. In this map, a heading of 0° points toward the red end.
+
+With an external heading source, call Limelight’s `SetRobotOrientation` with the field-aligned heading, then read `getBotPoseEstimate_wpiBlue_MegaTag2`. The original MegaTag reading is `getBotPoseEstimate_wpiBlue`. Add a usable reading with `addVisionMeasurement` and the camera’s `timestampSeconds`. When no tag is visible, keep updating from wheel and gyro readings. [WPILib pose estimators](https://docs.wpilib.org/en/latest/docs/software/advanced-controls/state-space/state-space-pose-estimators.html)
+
+## Practice
+
+<Exercise id="01" />
+
+<Exercise id="02" />

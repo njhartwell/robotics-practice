@@ -1,0 +1,17 @@
+{
+  "slug": "odometry",
+  "section": "robotics-engineering",
+  "sectionTitle": "Robotics Engineering",
+  "sectionOrder": 1,
+  "title": "Odometry and Pose Estimation",
+  "description": "Track field position and heading from swerve encoders and a gyro.",
+  "order": 3,
+  "requiredLevel": 0,
+  "xpReward": 50,
+  "estimatedMinutes": 12,
+  "tags": [
+    "odometry",
+    "localization",
+    "pose"
+  ]
+}

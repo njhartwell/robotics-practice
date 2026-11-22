@@ -1,0 +1,45 @@
+# Path Planning and Following
+
+Imagine giving a friend directions across a gym with a stack of mats in the middle. First you choose which way to go around the mats. Next you decide when to speed up and when to slow down. A robot makes similar decisions during **autonomous** driving, when its program drives without a person at the controls.
+
+## Draw a path
+
+A **path** is the line or curve the robot should travel along. A **waypoint** is a spot along the path that helps shape the route. If the straight line goes through a stack of mats, add a waypoint to take the route around it.
+
+An **obstacle** is something in the robot’s way. **Clearance** is extra space between the robot and that obstacle. A line drawn past the mats might look clear. Remember the line shows the center of the robot, and its wheels and bumpers stick out on either side. Leave room for its corners, too, if it turns. [PathPlanner editing guide](https://pathplanner.dev/gui-editing-paths-and-autos.html)
+
+## Let the computer look for a route
+
+A **pathfinder** is a program that looks for a route around obstacles. Imagine drawing the field on graph paper and coloring any squares where the robot would hit something. The program can search by trying nearby unblocked squares. It looks for a string of squares that reaches the goal.
+
+One search method is **A\***, pronounced “A star.” It adds the cost so far (for example, the number of moves it took to reach a square) to an estimate of the moves still needed. A route that took 5 moves and looks 2 moves away gets a score of 7. One that took 3 moves and looks 6 moves away gets a score of 9. The search tries the lower score first. It can come back to the other route if the first one leads to a dead end. [Original A-star paper](https://doi.org/10.1109/TSSC.1968.300136)
+
+## Give the path a clock
+
+A **trajectory** is a path with timing. It can tell the robot where to be, how fast to move, and which way to face at each moment. A **constraint** is a limit the plan must follow, such as a maximum speed.
+
+**Speed** tells how far the robot travels each second. **Acceleration** tells how much its speed changes each second. If the robot starts at rest and gains 2 meters per second of speed each second, its speed after 1 second is 2 meters per second. That acceleration is written `2 m/s²`, read as “2 meters per second per second.”
+
+While it speeds up evenly from 0 to 2 meters per second, its average speed is `(0 + 2) ÷ 2 = 1 meter per second`. In that second it travels 1 meter. Slowing back down at the same rate uses another 1 meter. A short path may need a lower top speed so the robot can stop in time.
+
+## Compare the routes
+
+<PathLab />
+
+1. Choose **Direct** and find where the route crosses the obstacle. Choose **Detour** to see a route around it.
+2. Press **Play**. The gray arrow points the way the robot is traveling. The blue arrow on its body shows which way it is facing. A swerve robot can travel and face in different directions.
+3. Lower the **Speed limit** and compare the total time. Try changing **Goal facing**, the direction the front should point at the end.
+
+The demo uses a 2 m/s² limit on speeding up and slowing down along the route. Full robot plans can also limit turning and wheel speeds.
+
+## Correct the motion as the robot drives
+
+A **follower** is the part of the program that compares the trajectory’s target pose (position and heading) with the robot’s estimated pose. It sends the planned speed plus a correction. Say the target is X = 3.0 meters and the robot estimates X = 2.8 meters. The robot is 0.2 meters short, so the follower adds some extra speed in the +X direction. At the next reading it checks again. That’s the same idea as the PID feedback loop.
+
+**PathPlanner** is a tool for drawing paths and running autonomous routines on FRC robots. Its `AutoBuilder` helps connect a planned route to your robot code. The follower gets a pose estimate and sends commands in directions tied to the robot’s body. Those commands feed into the swerve wheel calculations from the earlier lesson. [PathPlanner AutoBuilder guide](https://pathplanner.dev/pplib-build-an-auto.html)
+
+## Practice
+
+<Exercise id="01" />
+
+<Exercise id="02" />

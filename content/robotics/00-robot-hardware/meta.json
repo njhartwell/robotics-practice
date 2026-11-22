@@ -1,0 +1,13 @@
+{
+  "slug": "robot-hardware",
+  "section": "robotics-engineering",
+  "sectionTitle": "Robotics Engineering",
+  "sectionOrder": 1,
+  "title": "Robot Hardware",
+  "description": "Meet the motor, encoder, gyro, and camera. Learn what the robot can command and what it can measure.",
+  "order": 0,
+  "requiredLevel": 0,
+  "xpReward": 50,
+  "estimatedMinutes": 14,
+  "tags": ["hardware", "motors", "sensors"]
+}

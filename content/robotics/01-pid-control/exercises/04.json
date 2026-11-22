@@ -1,0 +1,25 @@
+{
+  "id": "pid-control-04",
+  "lessonSlug": "pid-control",
+  "type": "multiple-choice",
+  "order": 4,
+  "title": "Find how fast the error changes",
+  "instructions": "The error goes from 9 centimeters to 3 centimeters in 2 seconds. What rate of change would D use from these two readings?",
+  "options": [
+    {
+      "id": "a",
+      "text": "−3 centimeters per second"
+    },
+    {
+      "id": "b",
+      "text": "+3 centimeters per second"
+    },
+    {
+      "id": "c",
+      "text": "−6 centimeters per second"
+    }
+  ],
+  "correctOptionId": "a",
+  "explanation": "The change is 3 − 9 = −6 centimeters. Divide by 2 seconds to get −3 centimeters per second. The minus sign shows the error is falling.",
+  "xpReward": 15
+}

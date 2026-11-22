@@ -1,0 +1,25 @@
+{
+  "id": "path-planning-01",
+  "lessonSlug": "path-planning",
+  "type": "multiple-choice",
+  "order": 1,
+  "title": "Make room to stop",
+  "instructions": "The robot needs 1 meter to speed up to 2 meters per second and another 1 meter to stop. Can it reach that speed and stop within a 1.5-meter route?",
+  "options": [
+    {
+      "id": "a",
+      "text": "No. It needs 2 m to accelerate to that speed and stop."
+    },
+    {
+      "id": "b",
+      "text": "Yes. It needs only 1 m total."
+    },
+    {
+      "id": "c",
+      "text": "Yes, if it keeps its facing fixed."
+    }
+  ],
+  "correctOptionId": "a",
+  "explanation": "It needs 1 m to accelerate from 0 to 2 m/s and another 1 m to brake. Use a lower peak speed for the shorter route.",
+  "xpReward": 15
+}

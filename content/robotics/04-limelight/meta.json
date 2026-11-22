@@ -1,0 +1,17 @@
+{
+  "slug": "limelight",
+  "section": "robotics-engineering",
+  "sectionTitle": "Robotics Engineering",
+  "sectionOrder": 1,
+  "title": "AprilTags and Limelight Vision",
+  "description": "Use MegaTag and MegaTag2 observations to correct odometry drift.",
+  "order": 4,
+  "requiredLevel": 0,
+  "xpReward": 50,
+  "estimatedMinutes": 14,
+  "tags": [
+    "limelight",
+    "apriltag",
+    "sensor-fusion"
+  ]
+}

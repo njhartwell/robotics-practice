@@ -1,0 +1,25 @@
+{
+  "id": "path-planning-02",
+  "lessonSlug": "path-planning",
+  "type": "multiple-choice",
+  "order": 2,
+  "title": "Correct a tracking error",
+  "instructions": "The trajectory says the robot should be at Y = 3 meters. The pose estimate says it is at Y = 2.8 meters. What should the follower do?",
+  "options": [
+    {
+      "id": "a",
+      "text": "Reset the pose estimator to the target every loop"
+    },
+    {
+      "id": "b",
+      "text": "Add a correction toward field +Y to the planned motion"
+    },
+    {
+      "id": "c",
+      "text": "Replace the planned facing with the wheel angle"
+    }
+  ],
+  "correctOptionId": "b",
+  "explanation": "The follower uses the measured pose error to adjust the drive command. Resetting to the desired pose would hide the tracking error.",
+  "xpReward": 15
+}

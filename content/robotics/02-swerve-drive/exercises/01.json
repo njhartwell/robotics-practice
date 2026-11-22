@@ -1,0 +1,26 @@
+{
+  "id": "swerve-drive-01",
+  "lessonSlug": "swerve-drive",
+  "type": "multiple-choice",
+  "order": 1,
+  "title": "Read a wheel arrow",
+  "instructions": "From above, the front-left wheel is at the upper-right corner when the chassis faces right. For a counterclockwise spin, which way does that wheel’s arrow point?",
+  "options": [
+    {
+      "id": "a",
+      "text": "Up and left"
+    },
+    {
+      "id": "b",
+      "text": "Down and right"
+    },
+    {
+      "id": "c",
+      "text": "Up and right"
+    }
+  ],
+  "correctOptionId": "a",
+  "explanation": "The wheel aims along the edge of an imaginary circle around the chassis center. At the upper-right corner, that direction is up and left.",
+  "xpReward": 15,
+  "hint": "In the earlier diagram, set Chassis heading to 0° and press Spin. The front-left wheel is labeled FL."
+}

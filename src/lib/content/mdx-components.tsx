@@ -4,6 +4,12 @@ import { Callout } from "@/components/mdx/Callout";
 import { FrcContext } from "@/components/mdx/FrcContext";
 import { Checklist } from "@/components/mdx/Checklist";
 import { ExerciseInline } from "@/components/mdx/ExerciseInline";
+import { PidLab } from "@/components/robotics/PidLab";
+import { SwerveLab } from "@/components/robotics/SwerveLab";
+import { PoseLab } from "@/components/robotics/PoseLab";
+import { PathLab } from "@/components/robotics/PathLab";
+import { HardwareIllustration } from "@/components/robotics/HardwareIllustration";
+import { PidIllustration } from "@/components/robotics/PidIllustration";
 
 /**
  * Build the MDX component map for a lesson page.
@@ -40,5 +46,11 @@ export function buildMdxComponents(exercises: Exercise[]) {
     FrcContext,
     Checklist,
     Exercise,
+    PidLab,
+    SwerveLab,
+    PoseLab,
+    PathLab,
+    HardwareIllustration,
+    PidIllustration,
   };
 }

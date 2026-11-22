@@ -7,6 +7,19 @@ describe("isUserProgress", () => {
     expect(isUserProgress(createDefaultProgress())).toBe(true);
   });
 
+  it("accepts saved robotics lessons alongside existing lessons", () => {
+    const lesson = { started: true, completed: false, exercises: {} };
+    expect(
+      isUserProgress({
+        ...createDefaultProgress(),
+        lessons: {
+          "01-hello-kotlin": { ...lesson, lessonSlug: "01-hello-kotlin", part: "playground" },
+          "swerve-drive": { ...lesson, lessonSlug: "swerve-drive", part: "robotics" },
+        },
+      })
+    ).toBe(true);
+  });
+
   it("rejects malformed progress documents", () => {
     expect(isUserProgress({ version: 1, profile: {} })).toBe(false);
     expect(
