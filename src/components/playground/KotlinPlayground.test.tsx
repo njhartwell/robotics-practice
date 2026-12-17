@@ -40,3 +40,16 @@ it("keeps the built-in clue when the optional feature is disabled", async () => 
   expect(await screen.findByText(/Check the order/i)).toBeInTheDocument();
   expect(screen.queryByRole("button", { name: "Get another hint" })).not.toBeInTheDocument();
 });
+
+it("shows the expected token and the unaltered compiler message together", async () => {
+  const message = "Syntax error: Expecting ')'.";
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json({
+    passed: false, output: "", errors: [message], tests: [],
+    diagnostic: { message, line: 2 },
+  })));
+  render(<KotlinPlayground code={"fun main() {\n  println(1\n}"} exerciseId="03" lessonSlug="hello" />);
+  fireEvent.click(screen.getByRole("button", { name: "Run" }));
+  expect(await screen.findByText(/Start at line 2.*closing parenthesis/)).toBeVisible();
+  expect(screen.getByText("Compiler error · line 2")).toBeVisible();
+  expect(screen.getAllByText(message).some((node) => !node.closest("details"))).toBe(true);
+});

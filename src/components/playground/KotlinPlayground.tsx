@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { firstHint, hints, type HintKind } from "@/lib/kotlin-hints";
+import { firstHint, firstHintText, type HintKind } from "@/lib/kotlin-hints";
 import { CodeEditor } from "./CodeEditor";
 import type {
   KotlinGradeRequest,
@@ -162,10 +162,16 @@ function GradeResultPanel({ result, exerciseId, lessonSlug }: {
       {clue && (
         <div className="rounded border border-amber-300/40 bg-amber-300/10 p-2 font-sans text-amber-100">
           <p className="font-semibold">Try this first</p>
-          <p>{hints[clue]}</p>
+          <p>{firstHintText(result, clue)}</p>
           {process.env.NEXT_PUBLIC_KOTLIN_AI_HINTS === "true" && (
             <ExtraHint kind={clue} exerciseId={exerciseId} lessonSlug={lessonSlug} />
           )}
+        </div>
+      )}
+      {result.diagnostic && (
+        <div className="text-red-300">
+          <p className="font-sans font-semibold">Compiler error · line {result.diagnostic.line}</p>
+          <p className="whitespace-pre-wrap text-xs">{result.diagnostic.message}</p>
         </div>
       )}
       {result.errors.length > 0 && (clue ? (

@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import type { KotlinTestCase } from "./kotlin-grader-types";
 import type { KotlinRunResult, KotlinTestResult } from "./kotlin-api";
+import { primaryLocalDiagnostic } from "./kotlin-diagnostics";
 import { getPersistentKotlinCompiler } from "./local-kotlin-compiler";
 
 const DEFAULT_EXECUTION_TIMEOUT_MS = 3_000;
@@ -34,6 +35,12 @@ function compilerErrors(diagnostics: string): string[] {
     .map((line) => line.trim())
     .filter(Boolean);
   return lines.length > 0 ? lines : ["Kotlin compilation failed."];
+}
+
+function localCompilerFailure(raw: string, code: string) {
+  const diagnostic = primaryLocalDiagnostic(raw, code);
+  const errors = compilerErrors(raw);
+  return diagnostic ? { errors, diagnostic } : { errors };
 }
 
 function executionError(result: ProcessResult): string {
@@ -229,7 +236,7 @@ export async function runLocalKotlin(
     if (!compiled.success) {
       return {
         output: "",
-        errors: compilerErrors(compiled.diagnostics),
+        ...localCompilerFailure(compiled.diagnostics, code),
         success: false,
       };
     }
@@ -309,7 +316,7 @@ export async function runLocalKotlinTests(
       return {
         passed: false,
         tests: [],
-        errors: compilerErrors(compiled.diagnostics),
+        ...localCompilerFailure(compiled.diagnostics, code),
       };
     }
 

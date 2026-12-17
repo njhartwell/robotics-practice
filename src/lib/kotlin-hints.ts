@@ -20,7 +20,7 @@ export const isHintKind = (value: unknown): value is HintKind =>
 
 export function firstHint(result: KotlinGradeResult): HintKind | null {
   if (result.passed) return null;
-  const error = result.errors[0];
+  const error = result.diagnostic?.message ?? result.errors[0];
   if (error) {
     if (/unavailable|timed out|configured|invalid response|failed to (?:connect|fetch)|^offline|did not return any test results/i.test(error)) return null;
     if (/unresolved reference|cannot access/i.test(error)) return "name";
@@ -33,6 +33,26 @@ export function firstHint(result: KotlinGradeResult): HintKind | null {
     return "unknown";
   }
   return result.tests.length ? "behavior" : "output";
+}
+
+export function firstHintText(result: KotlinGradeResult, kind: HintKind): string {
+  const message = result.diagnostic?.message ?? result.errors[0] ?? "";
+  const start = result.diagnostic ? `Start at line ${result.diagnostic.line}. ` : "";
+  if (kind !== "syntax") return start + hints[kind];
+
+  // Only name a specific token when the compiler named it.
+  const expected = /expect(?:ing|ed)\s+['‘"`]([)\]}(\[{,;:=])['’"`]/i.exec(message)?.[1];
+  switch (expected) {
+    case ")": return start + "Kotlin expected a closing parenthesis. Find where the call or expression opens and check where its arguments end.";
+    case "]": return start + "Kotlin expected a closing square bracket. Check where the index or bracketed expression starts and ends.";
+    case "}": return start + "Kotlin expected a closing brace. Follow the braces around the nearest function or block, including any nested block.";
+    case ",": return start + "Kotlin expected a comma. Look between neighboring arguments or entries and see where one ends and the next begins.";
+    case "(": return start + "Kotlin expected an opening parenthesis. Check where this declaration, call, or condition begins.";
+    default:
+      return start + (result.diagnostic
+        ? "Check the syntax on this line and the line immediately above. The compiler may have noticed the problem after it began."
+        : hints.syntax);
+  }
 }
 
 export function followUpKinds(kind: HintKind): readonly HintKind[] {

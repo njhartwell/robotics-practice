@@ -117,8 +117,9 @@ Use `mise tasks` to see the complete task list and short aliases such as
 
 ## Exercise hints
 
-Failed runs show a short “Try this first” clue. Students can expand the raw
-compiler details and use any existing exercise-specific hint. The clue does
+Failed runs show a short “Try this first” clue tied to the compiler diagnostic
+and editor line when available. The original error is shown beside the clue.
+Students can expand all compiler details and use any existing exercise-specific hint. The clue does
 not add expected answers or change how grading works.
 
 The optional “Get another hint” button uses the OpenAI Responses API to pick
