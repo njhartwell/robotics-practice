@@ -33,3 +33,35 @@ describe("compiler-specific hints", () => {
     expect(primaryLocalDiagnostic(raw, "too short")).toBeUndefined();
   });
 });
+
+describe("common diagnostics verified against the Kotlin compiler", () => {
+  it.each([
+    [`Syntax error: Expecting '"'.`, "double quote"],
+    ["Incorrect character literal.", "one character"],
+    ["Syntax error: Parameter name expected.", "before the colon"],
+    ["Syntax error: Type expected.", "expected a type"],
+    ["Syntax error: Expecting property name or receiver type.", "expected a name"],
+    ["Syntax error: Expecting ','" , "expected a comma"],
+    ["Syntax error: Expecting comma or ')'.", "comma or a closing parenthesis"],
+    ["Syntax error: Expecting '->'.", "expected an arrow"],
+    ["Syntax error: Expecting an expression.", "produces a value"],
+  ])("gives a targeted clue for %s", (message, expected) => {
+    const result = failure(message);
+    expect(firstHint(result)).toBe("syntax");
+    expect(firstHintText(result, "syntax")).toContain(expected);
+  });
+
+  it("recognizes a missing initializer even when the first error is not labeled syntax", () => {
+    const result = failure("This variable must either have an explicit type or be initialized.");
+    result.errors.push("Syntax error: Expecting an expression.");
+    expect(firstHint(result)).toBe("syntax");
+    expect(firstHintText(result, "syntax")).toContain("after the equals sign");
+  });
+
+  it("does not diagnose a missing brace when the compiler also reports an unclosed comment", () => {
+    const result = failure("Syntax error: Expecting '}'.");
+    result.errors.push("Syntax error: Unclosed comment.");
+    expect(firstHintText(result, "syntax")).toContain("unclosed block comment");
+    expect(firstHintText(result, "syntax")).not.toContain("line 2");
+  });
+});

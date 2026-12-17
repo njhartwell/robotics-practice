@@ -28,7 +28,9 @@ export function firstHint(result: KotlinGradeResult): HintKind | null {
     if (/nullable receiver|safe .{0,12} calls|non-null asserted/i.test(error)) return "nullability";
     if (/return expression required|a return expression|must return/i.test(error)) return "returns";
     if (/type mismatch|argument type mismatch|initializer type mismatch/i.test(error)) return "type";
-    if (/expecting|unexpected tokens|syntax error/i.test(error)) return "syntax";
+    if (
+      /expecting|unexpected tokens|syntax error|incorrect character literal|unclosed comment|must either have an explicit type or be initialized/i.test(error)
+    ) return "syntax";
     if (/Exception\b|index out of bounds/i.test(error)) return "runtime";
     return "unknown";
   }
@@ -40,14 +42,46 @@ export function firstHintText(result: KotlinGradeResult, kind: HintKind): string
   const start = result.diagnostic ? `Start at line ${result.diagnostic.line}. ` : "";
   if (kind !== "syntax") return start + hints[kind];
 
+  // An unclosed block comment can swallow a closing brace and put the more
+  // useful diagnostic at end-of-file, even past the final editor line.
+  if (result.errors.some((error) => /(?:^|:\s*)unclosed comment\.?$/i.test(error.trim()))) {
+    return "Kotlin reported an unclosed block comment. Find the opening /* and check where the comment should end.";
+  }
+  if (/incorrect character literal/i.test(message)) {
+    return start + "Check what is between the single quotes. A character literal needs one character or one valid escape.";
+  }
+  if (/must either have an explicit type or be initialized/i.test(message)) {
+    return start + (result.errors.some((error) => /expecting an expression/i.test(error))
+      ? "Kotlin didn’t find a value for this variable. Check whether there’s an expression after the equals sign."
+      : "Look at the declaration: did you give Kotlin a type, a starting value, or both?");
+  }
+  if (/expecting an expression/i.test(message)) {
+    return start + "Kotlin expected something that produces a value here. Check for an empty argument, a blank condition, or an operator without a value next to it.";
+  }
+  if (/parameter name expected/i.test(message)) {
+    return start + "Kotlin expected a parameter name. Check the part before the colon in the function’s parameter list.";
+  }
+  if (/expecting (?:an? )?identifier|expecting property name or receiver type|(?:variable|property|function) name expected/i.test(message)) {
+    return start + "Kotlin expected a name here. Check whether the declaration has a name and whether it is written as one word.";
+  }
+  if (/\btype expected\b/i.test(message)) {
+    return start + "Kotlin expected a type here. Look immediately after the colon or where the type argument starts.";
+  }
+  if (/expecting comma or ['‘’]\)['‘’]/i.test(message)) {
+    return start + "Kotlin expected a comma or a closing parenthesis. Check whether the list continues with another item or ends here.";
+  }
+
   // Only name a specific token when the compiler named it.
-  const expected = /expect(?:ing|ed)\s+['‘"`]([)\]}(\[{,;:=])['’"`]/i.exec(message)?.[1];
+  const expected = /expect(?:ing|ed)\s+['‘]([)\]}(\[{,:="]|->)['’]/i.exec(message)?.[1];
   switch (expected) {
     case ")": return start + "Kotlin expected a closing parenthesis. Find where the call or expression opens and check where its arguments end.";
     case "]": return start + "Kotlin expected a closing square bracket. Check where the index or bracketed expression starts and ends.";
     case "}": return start + "Kotlin expected a closing brace. Follow the braces around the nearest function or block, including any nested block.";
     case ",": return start + "Kotlin expected a comma. Look between neighboring arguments or entries and see where one ends and the next begins.";
     case "(": return start + "Kotlin expected an opening parenthesis. Check where this declaration, call, or condition begins.";
+    case '"': return start + "Kotlin expected a double quote. Find where the string opens and check whether it ends before the code continues.";
+    case "->": return start + "Kotlin expected an arrow here. Look for where the condition or parameter list ends and its result begins.";
+    case ":": return start + "Kotlin expected a colon. Check where the name ends and its type begins.";
     default:
       return start + (result.diagnostic
         ? "Check the syntax on this line and the line immediately above. The compiler may have noticed the problem after it began."
