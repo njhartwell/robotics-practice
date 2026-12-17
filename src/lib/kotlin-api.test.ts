@@ -154,9 +154,10 @@ describe("runKotlin", () => {
       )
     );
 
-    const result = await runKotlin("foo()");
+    const result = await runKotlin("fun main() {\n  foo()\n}");
     expect(result.success).toBe(false);
     expect(result.errors).toContain("Unresolved reference: foo");
+    expect(result.diagnostic).toEqual({ message: "Unresolved reference: foo", line: 2 });
   });
 
   it("returns error on runtime exception", async () => {

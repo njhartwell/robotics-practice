@@ -1,4 +1,4 @@
-import type { KotlinTestCase } from "./kotlin-grader-types";
+import type { KotlinDiagnostic, KotlinTestCase } from "./kotlin-grader-types";
 
 const API_SERVER = process.env.KOTLIN_API_SERVER ?? "https://api.kotlinlang.org";
 const COMPILER_VERSION = process.env.KOTLIN_COMPILER_VERSION ?? "2.0.21";
@@ -15,6 +15,7 @@ interface KotlinFile {
 export interface KotlinRunResult {
   output: string;
   errors: string[];
+  diagnostic?: KotlinDiagnostic;
   success: boolean;
 }
 
@@ -22,29 +23,35 @@ export interface KotlinTestResult {
   passed: boolean;
   tests: KotlinTestCase[];
   errors: string[];
+  diagnostic?: KotlinDiagnostic;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-function collectCompilerErrors(value: unknown): string[] {
-  if (!isRecord(value)) return [];
-
+function collectCompilerErrors(value: unknown, code: string): {
+  errors: string[];
+  diagnostic?: KotlinDiagnostic;
+} {
   const errors: string[] = [];
-  for (const fileErrors of Object.values(value)) {
+  if (!isRecord(value)) return { errors };
+  const lineCount = code.split(/\r\n?|\n/).length;
+  let diagnostic: KotlinDiagnostic | undefined;
+  for (const [file, fileErrors] of Object.entries(value)) {
     if (!Array.isArray(fileErrors)) continue;
-    for (const fileError of fileErrors) {
-      if (
-        isRecord(fileError) &&
-        fileError.severity === "ERROR" &&
-        typeof fileError.message === "string"
-      ) {
-        errors.push(fileError.message);
+    for (const error of fileErrors) {
+      if (!isRecord(error) || error.severity !== "ERROR" || typeof error.message !== "string") continue;
+      errors.push(error.message);
+      if (!diagnostic && file === "File.kt" && isRecord(error.interval) && isRecord(error.interval.start)) {
+        const index = error.interval.start.line;
+        if (typeof index === "number" && Number.isInteger(index) && index >= 0 && index < lineCount) {
+          diagnostic = { message: error.message, line: index + 1 };
+        }
       }
     }
   }
-  return errors;
+  return diagnostic ? { errors, diagnostic } : { errors };
 }
 
 async function postToCompiler(
@@ -180,7 +187,7 @@ export async function runKotlin(
 
   const data = response.data;
 
-  const errors = collectCompilerErrors(data.errors);
+  const details = collectCompilerErrors(data.errors, code);
 
   // Check for runtime exception
   if (isRecord(data.exception)) {
@@ -188,13 +195,13 @@ export async function runKotlin(
       (typeof data.exception.message === "string" && data.exception.message) ||
       (typeof data.exception.fullName === "string" && data.exception.fullName) ||
       "Runtime error";
-    errors.push(msg);
+    details.errors.push(msg);
   }
 
   const output = parseOutput(typeof data.text === "string" ? data.text : "");
-  const success = errors.length === 0;
+  const success = details.errors.length === 0;
 
-  return { output, errors, success };
+  return { output, ...details, success };
 }
 
 /**
@@ -288,10 +295,10 @@ export async function runKotlinTests(
 
   const data = response.data;
 
-  const errors = collectCompilerErrors(data.errors);
+  const details = collectCompilerErrors(data.errors, code);
 
-  if (errors.length > 0) {
-    return { passed: false, tests: [], errors };
+  if (details.errors.length > 0) {
+    return { passed: false, tests: [], ...details };
   }
 
   if (!isRecord(data.testResults)) {

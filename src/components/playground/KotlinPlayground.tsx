@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { firstHint, firstHintText, type HintKind } from "@/lib/kotlin-hints";
 import { CodeEditor } from "./CodeEditor";
 import type {
   KotlinGradeRequest,
@@ -32,6 +33,8 @@ export function KotlinPlayground({
   const [currentCode, setCurrentCode] = useState(code);
   const [result, setResult] = useState<KotlinGradeResult | null>(null);
   const [isRunning, setIsRunning] = useState(false);
+  const revision = useRef(0);
+  const runPending = useRef(false);
   const draftKey = useMemo(
     () => `${DRAFT_KEY_PREFIX}${exerciseId}`,
     [exerciseId]
@@ -46,6 +49,7 @@ export function KotlinPlayground({
 
   const handleCodeChange = useCallback(
     (nextCode: string) => {
+      revision.current += 1;
       setCurrentCode(nextCode);
       window.localStorage.setItem(draftKey, nextCode);
       setResult(null);
@@ -54,13 +58,16 @@ export function KotlinPlayground({
   );
 
   const handleReset = useCallback(() => {
+    revision.current += 1;
     setCurrentCode(code);
     setResult(null);
     window.localStorage.removeItem(draftKey);
   }, [code, draftKey]);
 
   const handleRun = useCallback(async () => {
-    if (isRunning) return;
+    if (runPending.current) return;
+    runPending.current = true;
+    const checkedRevision = revision.current;
 
     setIsRunning(true);
     setResult(null);
@@ -73,6 +80,7 @@ export function KotlinPlayground({
     };
 
     let gradeResult: KotlinGradeResult;
+    let graded = false;
     try {
       const response = await fetch("/api/kotlin", {
         method: "POST",
@@ -87,6 +95,7 @@ export function KotlinPlayground({
         );
       } else {
         gradeResult = data;
+        graded = true;
       }
     } catch {
       gradeResult = failedRequestResult(
@@ -94,10 +103,12 @@ export function KotlinPlayground({
       );
     }
 
-    setResult(gradeResult);
+    runPending.current = false;
     setIsRunning(false);
-    onGradeResult?.(gradeResult);
-  }, [currentCode, exerciseId, isRunning, lessonSlug, onGradeResult]);
+    if (revision.current !== checkedRevision) return;
+    setResult(gradeResult);
+    if (graded && (gradeResult.passed || firstHint(gradeResult))) onGradeResult?.(gradeResult);
+  }, [currentCode, exerciseId, lessonSlug, onGradeResult]);
 
   return (
     <div className="rounded-lg overflow-hidden border border-border">
@@ -134,36 +145,43 @@ export function KotlinPlayground({
         </div>
       </div>
 
-      {result && <GradeResultPanel result={result} />}
+      {result && <GradeResultPanel result={result} exerciseId={exerciseId} lessonSlug={lessonSlug} />}
     </div>
   );
 }
 
-function GradeResultPanel({ result }: { result: KotlinGradeResult }) {
+function GradeResultPanel({ result, exerciseId, lessonSlug }: {
+  result: KotlinGradeResult; exerciseId: string; lessonSlug: string;
+}) {
+  const clue = firstHint(result);
   return (
     <div
       aria-live="polite"
       className="max-h-56 space-y-2 overflow-y-auto border-t border-border bg-[#1e293b] p-3 font-mono text-sm"
     >
-      {result.errors.length > 0 && (
-        <div className="space-y-2 text-red-300">
-          {result.errors.map((error, index) => {
-            const friendlyMessage = explainCompilerError(error);
-            return (
-              <div key={`${index}:${error}`}>
-                {friendlyMessage && (
-                  <p className="font-sans text-sm font-medium">
-                    {friendlyMessage}
-                  </p>
-                )}
-                <p className="whitespace-pre-wrap text-xs opacity-85">
-                  {error}
-                </p>
-              </div>
-            );
-          })}
+      {clue && (
+        <div className="rounded border border-amber-300/40 bg-amber-300/10 p-2 font-sans text-amber-100">
+          <p className="font-semibold">Try this first</p>
+          <p>{firstHintText(result, clue)}</p>
+          {process.env.NEXT_PUBLIC_KOTLIN_AI_HINTS === "true" && (
+            <ExtraHint kind={clue} exerciseId={exerciseId} lessonSlug={lessonSlug} />
+          )}
         </div>
       )}
+      {result.diagnostic && (
+        <div className="text-red-300">
+          <p className="font-sans font-semibold">Compiler error · line {result.diagnostic.line}</p>
+          <p className="whitespace-pre-wrap text-xs">{result.diagnostic.message}</p>
+        </div>
+      )}
+      {result.errors.length > 0 && (clue ? (
+        <details className="text-red-300">
+          <summary className="cursor-pointer">Compiler details ({result.errors.length})</summary>
+          <pre className="mt-2 whitespace-pre-wrap text-xs">{result.errors.join("\n")}</pre>
+        </details>
+      ) : (
+        <p className="whitespace-pre-wrap text-red-300">{result.errors.join("\n")}</p>
+      ))}
 
       {result.tests.map((test, index) => (
         <div
@@ -202,28 +220,53 @@ function GradeResultPanel({ result }: { result: KotlinGradeResult }) {
   );
 }
 
+function ExtraHint({ kind, exerciseId, lessonSlug }: {
+  kind: HintKind; exerciseId: string; lessonSlug: string;
+}) {
+  const [pending, setPending] = useState(false);
+  const [hint, setHint] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const inFlight = useRef(false);
+
+  async function requestHint() {
+    if (inFlight.current || hint) return;
+    inFlight.current = true;
+    setPending(true);
+    setError(null);
+    try {
+      const response = await fetch("/api/kotlin/hint", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ exerciseId, lessonSlug, kind }),
+      });
+      const body = (await response.json()) as { hint?: string; error?: string };
+      if (response.ok && typeof body.hint === "string") setHint(body.hint);
+      else setError(body.error ?? "Extra hints aren’t available right now.");
+    } catch {
+      setError("Extra hints aren’t available right now.");
+    } finally {
+      inFlight.current = false;
+      setPending(false);
+    }
+  }
+
+  return (
+    <div className="mt-2">
+      {!hint && <button type="button" onClick={requestHint} disabled={pending} className="rounded px-1 underline underline-offset-2 disabled:opacity-60">
+        {pending ? "Looking for a hint…" : "Get another hint"}
+      </button>}
+      {hint && <p><strong>Another hint:</strong> {hint}</p>}
+      {error && <p>{error}</p>}
+    </div>
+  );
+}
+
 function formatTestName(name: string): string {
   return name
     .replace(/^test/, "")
     .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
     .trim()
     .replace(/^./, (character) => character.toUpperCase());
-}
-
-function explainCompilerError(error: string): string | null {
-  if (/unresolved reference/i.test(error)) {
-    return "Kotlin cannot find one of the names in your code. Check its spelling and where it was declared.";
-  }
-  if (/type mismatch/i.test(error)) {
-    return "A value has a different type than Kotlin expected. Compare the expected and actual types below.";
-  }
-  if (/expecting|unexpected tokens?/i.test(error)) {
-    return "Kotlin found a syntax problem. Check nearby parentheses, braces, commas, and quotation marks.";
-  }
-  if (/timed out/i.test(error)) {
-    return "The compiler took too long to respond; your draft is saved, so it is safe to try again.";
-  }
-  return null;
 }
 
 function isGradeResult(value: unknown): value is KotlinGradeResult {

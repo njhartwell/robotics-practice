@@ -18,6 +18,7 @@ export async function gradeKotlinExercise(
       output: "",
       errors: result.errors,
       tests: result.tests,
+      ...(result.diagnostic && { diagnostic: result.diagnostic }),
     };
   }
 
@@ -38,6 +39,7 @@ export async function gradeKotlinExercise(
     output: result.output,
     errors: result.errors,
     tests: [],
+    ...(result.diagnostic && { diagnostic: result.diagnostic }),
   };
 }
 

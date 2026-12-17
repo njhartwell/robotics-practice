@@ -212,3 +212,15 @@ export const feedbackRelations = relations(feedback, ({ one }) => ({
     references: [user.id],
   }),
 }));
+
+export const kotlinHintUsage = sqliteTable(
+  "kotlin_hint_usage",
+  {
+    userId: text("user_id").notNull().references(() => user.id, { onDelete: "cascade" }),
+    day: text("day").notNull(),
+    count: integer("count").notNull(),
+  },
+  (table) => [
+    uniqueIndex("kotlin_hint_usage_day_user_idx").on(table.day, table.userId),
+  ]
+);

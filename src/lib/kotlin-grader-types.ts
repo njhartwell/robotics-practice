@@ -6,11 +6,18 @@ export interface KotlinTestCase {
   actual?: string;
 }
 
+/** The primary error in the student's source, never in hidden grader files. */
+export interface KotlinDiagnostic {
+  message: string;
+  line: number; // Matches the editor's one-based line numbers.
+}
+
 export interface KotlinGradeResult {
   passed: boolean;
   output: string;
   errors: string[];
   tests: KotlinTestCase[];
+  diagnostic?: KotlinDiagnostic;
 }
 
 export interface KotlinGradeRequest {
