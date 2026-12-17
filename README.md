@@ -115,6 +115,31 @@ mise run check:all
 Use `mise tasks` to see the complete task list and short aliases such as
 `mise run d`, `mise run t`, and `mise run c`.
 
+## Exercise hints
+
+Failed runs show a short “Try this first” clue. Students can expand the raw
+compiler details and use any existing exercise-specific hint. The clue does
+not add expected answers or change how grading works.
+
+The optional “Get another hint” button uses the OpenAI Responses API to pick
+one of a fixed set of reviewed clues. It does not display model-written prose
+or send student code, compiler output, hidden tests, solutions, or user details.
+It sends the exercise title and type, the first clue, and the allowed follow-up
+choices. No calls are made automatically.
+
+To try it in a development or preview environment:
+
+1. Apply the committed migration with `mise run db:migrate`.
+2. Set `OPENAI_API_KEY` as a server-only secret and set `KOTLIN_HINT_MODEL`
+   to a low-cost Responses API model your account supports (for example,
+   `gpt-6-luna`). Do not put a key in client settings or commit it.
+3. Set `NEXT_PUBLIC_KOTLIN_AI_HINTS=true` and rebuild. Leave it false by default.
+
+Only approved accounts can request extra hints. The shared database caps
+provider calls at 5 per account and 100 site-wide per UTC day, including failed
+provider calls. The built-in clue remains available without a key, at the limit,
+or when the provider is down.
+
 ## Deploying to Vercel + Turso
 
 1. Create a Turso database and generate its credentials:
