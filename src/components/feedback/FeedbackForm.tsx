@@ -25,76 +25,83 @@ export function FeedbackForm({
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const showRating = kind === "lesson";
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (rating === null && !comment.trim()) {
-      setError("Choose a rating or add a comment.");
+    setSubmitted(false);
+    const submittedRating = showRating ? rating : null;
+    if (submittedRating === null && !comment.trim()) {
+      setError(showRating ? "Choose a rating or add a comment." : "Add a comment.");
       return;
     }
 
     setError("");
     setIsSubmitting(true);
-    const response = await fetch("/api/feedback", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({
-        lessonSlug,
-        part,
-        stepId: stepId ?? null,
-        kind,
-        rating,
-        comment,
-      }),
-    });
-    setIsSubmitting(false);
-    if (!response.ok) {
-      const result = (await response.json()) as { error?: string };
-      setError(result.error ?? "Could not send your feedback.");
+    try {
+      const response = await fetch("/api/feedback", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          lessonSlug,
+          part,
+          stepId: stepId ?? null,
+          kind,
+          rating: submittedRating,
+          comment,
+        }),
+      });
+      if (!response.ok) {
+        const result = (await response.json()) as { error?: string };
+        setError(result.error ?? "Could not send your feedback.");
+        return;
+      }
+    } catch {
+      setError("Could not send your feedback.");
       return;
+    } finally {
+      setIsSubmitting(false);
     }
 
+    setRating(null);
+    setComment("");
     setSubmitted(true);
     onSubmitted?.();
   }
 
-  if (submitted) {
-    return (
-      <div role="status" className="rounded-lg bg-green-50 p-4 text-sm text-green-800">
-        Thanks—your feedback was sent to the course team.
-      </div>
-    );
-  }
-
   return (
     <form onSubmit={submit} className="space-y-4">
-      <fieldset>
-        <legend className="text-sm font-semibold">How helpful was this?</legend>
-        <div className="mt-2 flex gap-1">
-          {[1, 2, 3, 4, 5].map((value) => (
-            <button
-              key={value}
-              type="button"
-              aria-label={`${value} star${value === 1 ? "" : "s"}`}
-              aria-pressed={rating === value}
-              onClick={() => setRating(value)}
-              className="rounded p-1 text-amber-500 hover:bg-amber-50 focus-visible:outline-2 focus-visible:outline-primary"
-            >
-              <Star
-                size={24}
-                aria-hidden="true"
-                fill={rating !== null && value <= rating ? "currentColor" : "none"}
-              />
-            </button>
-          ))}
-        </div>
-      </fieldset>
+      {showRating && (
+        <fieldset disabled={isSubmitting}>
+          <legend className="text-sm font-semibold">How helpful was this?</legend>
+          <div className="mt-2 flex gap-1">
+            {[1, 2, 3, 4, 5].map((value) => (
+              <button
+                key={value}
+                type="button"
+                aria-label={`${value} star${value === 1 ? "" : "s"}`}
+                aria-pressed={rating === value}
+                onClick={() => setRating(value)}
+                className="rounded p-1 text-amber-500 hover:bg-amber-50 focus-visible:outline-2 focus-visible:outline-primary"
+              >
+                <Star
+                  size={24}
+                  aria-hidden="true"
+                  fill={rating !== null && value <= rating ? "currentColor" : "none"}
+                />
+              </button>
+            ))}
+          </div>
+        </fieldset>
+      )}
 
       <label className="block text-sm font-semibold">
-        Comment <span className="font-normal text-muted">(optional)</span>
+        Comment {showRating && <span className="font-normal text-muted">(optional)</span>}
         <textarea
           value={comment}
           onChange={(event) => setComment(event.target.value)}
+          aria-required={!showRating}
+          disabled={isSubmitting}
           maxLength={MAX_FEEDBACK_COMMENT_LENGTH}
           rows={4}
           placeholder="What worked well? What was confusing?"
@@ -116,6 +123,11 @@ export function FeedbackForm({
       {error && (
         <p role="alert" className="text-sm text-red-600">
           {error}
+        </p>
+      )}
+      {submitted && (
+        <p role="status" className="rounded-lg bg-green-50 p-4 text-sm text-green-800">
+          Thanks—your feedback was sent to the course team.
         </p>
       )}
     </form>
