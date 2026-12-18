@@ -22,7 +22,7 @@ export function TopBar() {
   const pathname = usePathname();
 
   return (
-    <header className="bg-surface border-b border-border px-4 py-3">
+    <header className="course-top-bar bg-surface border-b border-border px-4 py-3">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3 md:hidden">
           <button
@@ -32,11 +32,11 @@ export function TopBar() {
             <Menu size={20} />
           </button>
           <Link href="/" className="flex items-center gap-2">
-            <span className="text-xl">🤖</span>
+            <span className="course-mobile-robot text-xl">🤖</span>
             <span className="font-bold">FRC Kotlin</span>
           </Link>
         </div>
-        <div className="hidden md:block" />
+        <div className="course-desktop-mark hidden md:block" />
         <div className="flex items-center gap-3">
           <XpBar />
           <LevelBadge />
