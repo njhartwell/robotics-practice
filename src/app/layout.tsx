@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import path from "path";
 import "./globals.css";
 import { AppShell } from "@/components/layout/AppShell";
+import { ChristmasTheme } from "@/components/layout/ChristmasTheme";
 import { getAllLessonMetas } from "@/lib/content/fs-loader";
 
 export const metadata: Metadata = {
@@ -25,6 +26,7 @@ export default async function RootLayout({
   return (
     <html lang="en" className="h-full antialiased">
       <body className="min-h-full">
+        <ChristmasTheme />
         <AppShell
           playgroundLessons={playgroundLessons}
           ideLessons={ideLessons}
