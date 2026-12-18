@@ -1,6 +1,6 @@
 "use client";
 
-import { LogOut, MessageSquareText, ShieldCheck } from "lucide-react";
+import { LogOut, MessageSquareText, ShieldCheck, Users } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
@@ -14,6 +14,14 @@ export function UserMenu() {
     <div className="flex items-center gap-2 border-l border-border pl-3">
       {session.user.role === "admin" && (
         <>
+          <Link
+            href="/admin/users"
+            aria-label="Users and progress"
+            title="Users and progress"
+            className="rounded-lg p-1.5 text-muted hover:bg-border/50 hover:text-foreground"
+          >
+            <Users size={18} />
+          </Link>
           <Link
             href="/admin/access"
             aria-label="Access administration"

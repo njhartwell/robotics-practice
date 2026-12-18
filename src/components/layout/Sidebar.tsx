@@ -10,6 +10,7 @@ import {
   BookOpen,
   Wrench,
   Compass,
+  Trophy,
   User,
   ChevronDown,
   CheckCircle,
@@ -196,7 +197,13 @@ export function Sidebar({ playgroundLessons, ideLessons }: SidebarProps) {
           active={pathname === "/robotics" || pathname.startsWith("/robotics/")}
         />
 
-        {/* Profile */}
+        <NavLink
+          href="/leaderboard"
+          icon={<Trophy size={18} />}
+          label="Leaderboard"
+          active={pathname === "/leaderboard"}
+        />
+
         <NavLink
           href="/profile"
           icon={<User size={18} />}
@@ -222,6 +229,7 @@ function NavLink({
   return (
     <Link
       href={href}
+      aria-current={active ? "page" : undefined}
       className={cn(
         "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors",
         active
