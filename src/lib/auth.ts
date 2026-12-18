@@ -1,5 +1,7 @@
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
+import { APIError } from "better-auth/api";
+import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import * as schema from "@/db/schema";
 
@@ -66,6 +68,22 @@ export const auth = betterAuth({
     minPasswordLength: 8,
   },
   databaseHooks: {
+    session: {
+      create: {
+        async before(newSession) {
+          const user = await db.query.user.findFirst({
+            columns: { accessStatus: true },
+            where: eq(schema.user.id, newSession.userId),
+          });
+
+          if (user?.accessStatus === "disabled") {
+            throw new APIError("FORBIDDEN", {
+              message: "This account is disabled. Contact an administrator.",
+            });
+          }
+        },
+      },
+    },
     user: {
       create: {
         async before(newUser) {

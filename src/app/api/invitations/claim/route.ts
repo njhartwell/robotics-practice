@@ -1,4 +1,4 @@
-import { and, eq } from "drizzle-orm";
+import { and, eq, ne } from "drizzle-orm";
 import { db } from "@/db";
 import { invitation, user } from "@/db/schema";
 import { hashInvitationToken, normalizeEmail } from "@/lib/invitations";
@@ -35,16 +35,24 @@ export async function POST(request: Request) {
     );
   }
 
-  await db.transaction(async (transaction) => {
-    await transaction
+  const claimed = await db.transaction(async (transaction) => {
+    const updated = await transaction
       .update(user)
       .set({ accessStatus: "approved", updatedAt: new Date() })
-      .where(eq(user.id, session.user.id));
+      .where(and(eq(user.id, session.user.id), ne(user.accessStatus, "disabled")))
+      .returning({ id: user.id });
+    if (updated.length === 0) return false;
+
     await transaction
       .update(invitation)
       .set({ status: "accepted", acceptedAt: new Date(), updatedAt: new Date() })
       .where(eq(invitation.id, invite.id));
+    return true;
   });
+
+  if (!claimed) {
+    return Response.json({ error: "This account cannot claim invitations" }, { status: 403 });
+  }
 
   return Response.json({ approved: true });
 }

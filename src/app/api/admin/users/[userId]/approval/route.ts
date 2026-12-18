@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { and, eq, ne } from "drizzle-orm";
 import { db } from "@/db";
 import { user } from "@/db/schema";
 import { adminSession } from "@/lib/request-auth";
@@ -45,7 +45,7 @@ export async function PATCH(
       ...(role ? { role } : {}),
       updatedAt: new Date(),
     })
-    .where(eq(user.id, userId))
+    .where(and(eq(user.id, userId), ne(user.accessStatus, "disabled")))
     .returning({
       id: user.id,
       role: user.role,
@@ -53,7 +53,7 @@ export async function PATCH(
     });
 
   if (!updated[0]) {
-    return Response.json({ error: "User not found" }, { status: 404 });
+    return Response.json({ error: "User not found or disabled" }, { status: 404 });
   }
   return Response.json(updated[0]);
 }

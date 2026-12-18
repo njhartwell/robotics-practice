@@ -1,6 +1,6 @@
 import type { AuthSession } from "./auth";
 
-export type AccessStatus = "pending" | "approved" | "rejected";
+export type AccessStatus = "pending" | "approved" | "rejected" | "disabled";
 export type UserRole = "student" | "admin";
 
 export function isApproved(session: AuthSession | null) {

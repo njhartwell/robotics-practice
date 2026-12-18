@@ -22,7 +22,7 @@ export const user = sqliteTable("user", {
     .default("student")
     .notNull(),
   accessStatus: text("access_status", {
-    enum: ["pending", "approved", "rejected"],
+    enum: ["pending", "approved", "rejected", "disabled"],
   })
     .default("pending")
     .notNull(),

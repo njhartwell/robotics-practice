@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { XpBar } from "@/components/gamification/XpBar";
 import { LevelBadge } from "@/components/gamification/LevelBadge";
-import { Menu, Home, BookOpen, Wrench, Compass, User } from "lucide-react";
+import { Menu, Home, BookOpen, Wrench, Compass, Trophy, User } from "lucide-react";
 import { useState } from "react";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
@@ -14,6 +14,7 @@ const NAV_ITEMS = [
   { href: "/playground", label: "Kotlin Basics", icon: BookOpen },
   { href: "/ide-projects", label: "FRC Projects", icon: Wrench },
   { href: "/robotics", label: "Robotics Engineering", icon: Compass },
+  { href: "/leaderboard", label: "Leaderboard", icon: Trophy },
   { href: "/profile", label: "Profile", icon: User },
 ];
 
@@ -23,10 +24,13 @@ export function TopBar() {
 
   return (
     <header className="bg-surface border-b border-border px-4 py-3">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-y-2">
         <div className="flex items-center gap-3 md:hidden">
           <button
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            type="button"
+            aria-label="Navigation menu"
+            aria-expanded={mobileMenuOpen}
+            onClick={() => setMobileMenuOpen((open) => !open)}
             className="p-1.5 rounded-lg hover:bg-border/50"
           >
             <Menu size={20} />
@@ -36,8 +40,7 @@ export function TopBar() {
             <span className="font-bold">FRC Kotlin</span>
           </Link>
         </div>
-        <div className="hidden md:block" />
-        <div className="flex items-center gap-3">
+        <div className="ml-auto flex items-center gap-3">
           <XpBar />
           <LevelBadge />
           <UserMenu />
@@ -53,6 +56,7 @@ export function TopBar() {
               <Link
                 key={item.href}
                 href={item.href}
+                aria-current={pathname === item.href ? "page" : undefined}
                 onClick={() => setMobileMenuOpen(false)}
                 className={cn(
                   "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors",

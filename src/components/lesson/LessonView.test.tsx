@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import {
   ProgressContext,
@@ -44,6 +44,13 @@ const steps: LessonStep[] = [
     kind: "concept",
     exerciseIds: [],
     content: <p>Private lesson material</p>,
+  },
+  {
+    id: "practice-1",
+    title: "Create a class",
+    kind: "practice",
+    exerciseIds: ["15-classes/ex-01"],
+    content: <p>Practice material</p>,
   },
 ];
 
@@ -102,10 +109,13 @@ describe("LessonView access", () => {
     );
 
     expect(screen.getByText("Private lesson material")).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+    expect(screen.getByText("Practice material")).toBeVisible();
+    expect(screen.queryByRole("button", { name: "4 stars" })).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /Constructors/ })).not.toBeInTheDocument();
   });
 
-  it("shows completion and forward navigation after finishing the lesson", () => {
+  it("shows completion, ratings, and forward navigation on the final step of a completed lesson", () => {
     renderLesson(
       contextValue((progress) => {
         progress.profile.currentLevel = 2;
@@ -125,6 +135,9 @@ describe("LessonView access", () => {
       })
     );
 
+    expect(screen.queryByRole("button", { name: "4 stars" })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+    expect(screen.getByRole("button", { name: "4 stars" })).toBeVisible();
     expect(screen.getByText("Lesson Complete!")).toBeVisible();
     expect(screen.getAllByRole("link", { name: /Constructors/ })).toHaveLength(2);
   });

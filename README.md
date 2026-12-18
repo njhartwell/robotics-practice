@@ -61,8 +61,9 @@ invitation links and approve or reject accounts in the access queue. Invitation
 tokens are stored as SHA-256 hashes; the shareable token is only returned when
 an invitation is created or replaced.
 
-Every lesson step includes a feedback button for in-context comments and an
-optional 1–5 rating. Completed lessons also prompt for a lesson-level review.
+Every lesson step includes a feedback button for in-context comments. The
+end-of-lesson review offers an optional 1–5 rating. Students can submit feedback
+multiple times.
 Administrators can triage the latest submissions at `/admin/feedback`; feedback
 is stored alongside user and lesson context in the same database.
 
