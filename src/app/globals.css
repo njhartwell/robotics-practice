@@ -42,6 +42,75 @@
   }
 }
 
+/* Seasonal chrome only. Exercise status colors and editor styles stay unchanged. */
+:root[data-christmas-theme] {
+  --background: #f5f8f4;
+  --primary: #175c42;
+  --primary-light: #216e51;
+  --accent: #9f2943;
+  --accent-light: #b33b54;
+  --border: #dae5dc;
+  --christmas-fir: #175c42;
+  --christmas-berry: #9f2943;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-christmas-theme] {
+    --background: #111e1a;
+    --surface: #192a23;
+    --primary: #87d2ac;
+    --primary-light: #a3e3be;
+    --accent: #f3a6b4;
+    --accent-light: #ffc1cb;
+    --border: #354940;
+    --christmas-fir: #87d2ac;
+    --christmas-berry: #f3a6b4;
+  }
+
+  :root[data-christmas-theme] :where(.bg-primary.text-white) {
+    background-color: #175c42;
+  }
+
+  :root[data-christmas-theme] :where(.bg-primary.text-white.hover\:bg-primary-light:hover) {
+    background-color: #216e51;
+  }
+
+  :root[data-christmas-theme] :where(.bg-accent.text-white) {
+    background-color: #9f2943;
+  }
+}
+
+:root[data-christmas-theme] .course-top-bar {
+  background-image: linear-gradient(90deg, var(--christmas-fir) 0 64%, #d5aa57 64% 67%, var(--christmas-berry) 67%);
+  background-repeat: no-repeat;
+  background-size: 100% 3px;
+}
+
+:root[data-christmas-theme] .course-desktop-mark::before,
+:root[data-christmas-theme] .course-mobile-robot::after {
+  content: "";
+  display: block;
+  width: 1.25rem;
+  height: 1.5rem;
+  color: var(--christmas-fir);
+  background-color: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 28'%3E%3Cpath d='M12 0l1.1 2.8 3 .2-2.3 1.9.7 2.9L12 6.2 9.5 7.8l.7-2.9L7.9 3l3-.2L12 0ZM12 8l5 6h-2l5 6h-3l5 5h-8v3h-4v-3H2l5-5H4l5-6H7l5-6Z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+:root[data-christmas-theme] .course-mobile-robot {
+  position: relative;
+}
+
+:root[data-christmas-theme] .course-mobile-robot::after {
+  position: absolute;
+  top: -0.22rem;
+  right: -0.2rem;
+  width: 0.65rem;
+  height: 0.85rem;
+  color: var(--christmas-berry);
+  filter: drop-shadow(0 0 1px var(--surface));
+}
+
 body {
   background: var(--background);
   color: var(--foreground);
